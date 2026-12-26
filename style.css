@@ -80,6 +80,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
   position:relative;
 }
 
+.loader-screen{
+  position:fixed;inset:0;z-index:20;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  background:var(--bg);
+}
+.loader-paw{font-size:52px;animation:bob 1.4s infinite ease-in-out}
+.loader-spinner{
+  width:34px;height:34px;border-radius:50%;
+  border:4px solid var(--card-border);
+  border-top-color:var(--accent);
+  animation:spin .75s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
 .topbar{height:48px;display:flex;align-items:center;justify-content:space-between;flex:none;gap:6px}
 .brand{font-weight:1000;font-size:clamp(17px,4vw,24px);color:var(--accent);white-space:nowrap}.paw{font-size:24px;margin-right:6px}
 .stats{display:flex;gap:7px;align-items:center;font-weight:900}

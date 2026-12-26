@@ -148,14 +148,14 @@
   const DIRT_COLORS=["#b87c47","#87532c","#5c3518","#9c6438"];
   const GOLD_COLORS=["#fff6b8","#ffd64a","#f4a928","#fff"];
 
-  let lang="en",board=[],rows=8,cols=8,cell=0,score=0,moves=25,level=1,mode="campaign",seconds=60,timer=null;
+  let lang="ru",board=[],rows=8,cols=8,cell=0,score=0,moves=25,level=1,mode="campaign",seconds=60,timer=null;
   let paused=false,selected=null,boost=null,drag=null,usedTimeAd=false,usedSecondChance=false,secondChanceOpen=false;
   let busy=false,bonusRunning=false,adActive=false,shake=0;
   let particles=[],debris=[],popping=[],effects=[],floats=[],hint=null;
   let lastInput=Date.now(),finished=false,lastResultWin=false,lastFrame=performance.now();
   let feverCharge=0,feverActive=false,feverTimer=0,lastMatchAt=0;
   let goalState={collected:0,cleaned:0,bones:0,pendingBones:0},levelConfig=null;
-  let helpReturnState=null,goalBannerTimer=null;
+  let helpReturnState=null,goalBannerTimer=null,firstHintTimer=null;
   const TYPES=6;
   const FEVER_DURATION=7.5;
   const trn=k=>tr[lang][k]||tr.en[k]||k;
@@ -271,7 +271,12 @@
     if(!box)return;
     box.classList.toggle("urgent",mode==="blitz"&&seconds<=10&&seconds>0&&!finished);
   }
-  function resetIdle(){lastInput=Date.now();hint=null;}
+  function resetIdle(){
+    clearTimeout(firstHintTimer);
+    firstHintTimer=null;
+    lastInput=Date.now();
+    hint=null;
+  }
   function show(id,keepGameBehind=false){
     ALL_SCREENS.forEach(x=>{
       const el=$(x);
@@ -1794,6 +1799,11 @@
     $("timerBox").classList.toggle("hidden",which!=="blitz");
     show("gameScreen");resize();updateHud();showStartGoalBanner();AudioFX.resume();Platform.start();
     startBlitzTimer();
+    if(which==="campaign"&&level===1){
+      firstHintTimer=setTimeout(()=>{
+        if(isActiveGameplay()&&!busy&&!hint)hint=findHintMove();
+      },600);
+    }
   }
   function starsForResult(win,movesLeft=0){
     if(!win||mode!=="campaign")return 0;
@@ -1807,7 +1817,7 @@
     return 1;
   }
   async function finishLevel(win,movesLeft=moves){
-    if(finished)return;finished=true;paused=true;secondChanceOpen=false;bonusRunning=false;lastResultWin=!!win;hint=null;Platform.stop();clearInterval(timer);timer=null;
+    if(finished)return;finished=true;paused=true;secondChanceOpen=false;bonusRunning=false;lastResultWin=!!win;resetIdle();Platform.stop();clearInterval(timer);timer=null;
     const stars=mode==="campaign"?starsForResult(win,movesLeft):0;
     let bonusMsg="";
 
@@ -2146,18 +2156,23 @@
 
   $("pauseLevelsBtn").onclick=()=>{
     AudioFX.resume();AudioFX.click();
-    paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;Platform.stop();clearInterval(timer);timer=null;
+    paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;resetIdle();Platform.stop();clearInterval(timer);timer=null;
     openLevelsScreen();
   };
   $("resultLevelsBtn").onclick=async()=>{
-    AudioFX.click();paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;Platform.stop();clearInterval(timer);timer=null;
+    AudioFX.click();paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;resetIdle();Platform.stop();clearInterval(timer);timer=null;
     await runFullscreen();openLevelsScreen();
   };
   $("blitzBtn").onclick=()=>{AudioFX.click();start("blitz");};
   $("pauseBtn").onclick=()=>{AudioFX.click();pause();};
   $("resumeBtn").onclick=resume;
-  $("homeBtn").onclick=$("resultHomeBtn").onclick=async()=>{
-    AudioFX.click();paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;Platform.stop();clearInterval(timer);timer=null;
+  $("homeBtn").onclick=()=>{
+    AudioFX.resume();AudioFX.click();
+    paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;resetIdle();Platform.stop();clearInterval(timer);timer=null;
+    updateHud();show("home");
+  };
+  $("resultHomeBtn").onclick=async()=>{
+    AudioFX.click();paused=true;finished=true;secondChanceOpen=false;bonusRunning=false;resetIdle();Platform.stop();clearInterval(timer);timer=null;
     await runFullscreen();updateHud();show("home");
   };
   $("nextBtn").onclick=continueAfterResult;
@@ -2217,7 +2232,12 @@
     if(Date.now()-lastInput>=5000)hint=findHintMove();
   },500);
   async function boot(){
-    await Platform.init();lang=Platform.lang;document.documentElement.lang=lang;
+    try{
+      await Platform.init();
+    }catch(err){
+      console.warn("Platform init error",err);
+    }
+    lang=Platform.lang;document.documentElement.lang=lang;
     document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=trn(el.dataset.i18n);});
     Platform.data.sound=Platform.data.sound!==false;
     Platform.data.music=Platform.data.music!==false;
@@ -2229,6 +2249,8 @@
     updateAudioButtons();
     updateHud();
     show("home");
+    const loader=$("loader");
+    if(loader)loader.classList.add("hidden");
     Platform.ready();
     requestAnimationFrame(draw);
   }

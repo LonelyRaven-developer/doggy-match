@@ -1,7 +1,6 @@
 (() => {
   "use strict";
   const STORAGE_KEY = "doggyMatchData";
-  const VK_BRIDGE_CDN = "https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js";
   const INTERSTITIAL_COOLDOWN_MS = 45000;
 
   const params = new URLSearchParams(location.search);
@@ -72,7 +71,6 @@
     const insets = cfg?.insets;
     if (insets && typeof insets === "object") {
       const top = nonNegInt(insets.top, 0);
-      // Если VK уже передал суммарный отступ (статус-бар + капсула >= 76px), не удваиваем его
       const topOffset = top >= 76 ? top : top + 44;
       document.body.style.setProperty("--vk-top-offset", `${topOffset}px`);
       document.body.style.setProperty("--vk-bottom-offset", `${nonNegInt(insets.bottom, 0)}px`);
@@ -101,19 +99,6 @@
     accessory: "none"
   };
 
-  function loadVkBridge() {
-    if (window.vkBridge) return Promise.resolve(window.vkBridge);
-    return new Promise(resolve => {
-      const script = document.createElement("script");
-      script.src = VK_BRIDGE_CDN;
-      script.async = true;
-      script.onload = () => resolve(window.vkBridge || null);
-      script.onerror = () => resolve(null);
-      document.head.appendChild(script);
-      setTimeout(() => resolve(window.vkBridge || null), 8000);
-    });
-  }
-
   function withTimeout(promise, ms, fallbackValue) {
     return new Promise(resolve => {
       let settled = false;
@@ -135,7 +120,7 @@
     isMock: !shouldUseRealSdk,
     userName: "",
     _isMobileClient: isVkMobilePlatform,
-    _lastInterstitialAt: 0,
+    _lastInterstitialAt: Date.now(),
     _inAd: false,
     _subscribed: false,
     data: { ...defaults, starsByLevel: {}, boosters: { ...defaults.boosters } },
@@ -143,10 +128,11 @@
     async init() {
       this.lang = detectLang();
       this.userName = this.lang === "ru" ? "Вы" : "You";
+      this._lastInterstitialAt = Date.now();
       applyVkSafeArea(this._isMobileClient);
 
       if (shouldUseRealSdk) {
-        const bridge = await loadVkBridge();
+        const bridge = window.vkBridge || null;
         if (bridge && typeof bridge.send === "function") {
           this.bridge = bridge;
           this._isMobileClient = isVkMobilePlatform || !!bridge.isWebView?.();
