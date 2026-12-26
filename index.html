@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">  <meta name="theme-color" content="#fff0d9">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23f28a43'/%3E%3Cellipse cx='32' cy='40' rx='13' ry='11' fill='%23fff8ec'/%3E%3Cellipse cx='17' cy='27' rx='5.5' ry='7.5' transform='rotate(-22 17 27)' fill='%23fff8ec'/%3E%3Cellipse cx='26.5' cy='19' rx='5.5' ry='7.5' transform='rotate(-8 26.5 19)' fill='%23fff8ec'/%3E%3Cellipse cx='37.5' cy='19' rx='5.5' ry='7.5' transform='rotate(8 37.5 19)' fill='%23fff8ec'/%3E%3Cellipse cx='47' cy='27' rx='5.5' ry='7.5' transform='rotate(22 47 27)' fill='%23fff8ec'/%3E%3C/svg%3E">
+  <title>Doggy Match</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-theme="meadow">
+<main id="app">
+  <header class="topbar">
+    <div class="brand"><span class="paw">🐾</span><span>Doggy Match</span></div>
+    <div class="stats">
+      <span id="levelLabel">Level 1</span>
+      <span id="scoreLabel">0</span>
+      <button id="helpBtn" class="icon-btn" aria-label="Combos">?</button>
+      <button id="musicBtn" class="icon-btn" aria-label="Music">♫</button>
+      <button id="soundBtn" class="icon-btn" aria-label="Sound">🔊</button>
+    </div>
+  </header>
+
+  <section id="home" class="screen">
+    <div class="hero">
+      <div class="hero-dog">🐶</div>
+      <h1 data-i18n="title">Puppy Party!</h1>
+      <p data-i18n="subtitle">Match adorable pups and make pawsome combos.</p>
+    </div>
+    <div class="menu-buttons">
+      <button class="primary" id="campaignBtn" data-i18n="campaign">Adventure</button>
+      <button class="secondary" id="levelsBtn" data-i18n="selectLevel">Select level</button>
+      <button class="secondary daily-btn" id="dailyChallengeBtn">
+        <span data-i18n="dailyChallenge">Daily Challenge</span>
+        <em id="dailyChallengeBadge" class="pill-badge">NEW</em>
+      </button>
+      <button class="secondary" id="blitzBtn" data-i18n="blitz">Time Attack · 60 sec</button>
+    </div>
+    <div class="home-extras">
+      <button class="mini-card" id="dailyRewardBtn">
+        <span class="mini-icon">🎁</span>
+        <small data-i18n="dailyRewardShort">Gift</small>
+        <i id="dailyRewardDot" class="notify-dot hidden"></i>
+      </button>
+      <button class="mini-card" id="starChestBtn">
+        <span class="mini-icon">🧰</span>
+        <small id="starChestProgress">0 / 10★</small>
+        <i id="starChestDot" class="notify-dot hidden"></i>
+      </button>
+      <button class="mini-card" id="themesBtn">
+        <span class="mini-icon">🎨</span>
+        <small data-i18n="themesShort">Style</small>
+      </button>
+      <button class="mini-card" id="leaderBtn">
+        <span class="mini-icon">🏆</span>
+        <small data-i18n="leaderShort">Top</small>
+      </button>
+    </div>
+    <p class="bestline">
+      <span data-i18n="best">Best score</span>: <b id="bestLabel">0</b>
+      · <span data-i18n="blitzBest">Blitz</span>: <b id="blitzBestLabel">0</b>
+      · <span data-i18n="stars">Stars</span>: <b id="starsLabel">0</b>
+    </p>
+  </section>
+
+  <section id="gameScreen" class="screen hidden">
+    <div class="game-info">
+      <div class="objective">
+        <div class="objective-head">
+          <img id="goalIcon" class="goal-icon hidden" alt="">
+          <div class="objective-text">
+            <small id="objectiveLabel">Goal</small>
+            <strong id="objectiveValue">0 / 1000</strong>
+          </div>
+        </div>
+        <div class="progress"><i id="goalProgress"></i></div>
+      </div>
+      <div id="movesBox"><small data-i18n="moves">Moves</small><strong id="movesValue">25</strong></div>
+      <div id="timerBox" class="hidden"><small data-i18n="time">Time</small><strong id="timerValue">60</strong></div>
+    </div>
+
+    <div id="feverBar" class="fever-bar hidden">
+      <div id="feverFill" class="fever-fill"></div>
+      <span id="feverLabel" class="fever-label">PAW FEVER</span>
+    </div>
+
+    <div class="board-wrap">
+      <canvas id="board" aria-label="Match three game board"></canvas>
+      <div id="goalBanner" class="goal-banner hidden" aria-live="polite">
+        <img id="goalBannerIcon" class="goal-banner-icon hidden" alt="">
+        <strong id="goalBannerTitle">Level 1</strong>
+        <span id="goalBannerSub">Score 1,000 points</span>
+      </div>
+    </div>
+
+    <div id="comboText" class="combo-text"></div>
+
+    <div class="boosters">
+      <button class="booster" data-boost="paw"><span>🐾</span><small data-i18n="paw">Paw</small><b id="pawCount">3</b></button>
+      <button class="booster" data-boost="whistle"><span>📯</span><small data-i18n="whistle">Whistle</small><b id="whistleCount">3</b></button>
+      <button class="booster" data-boost="bomb"><span>💣</span><small data-i18n="bomb">Ball bomb</small><b id="bombCount">2</b></button>
+    </div>
+    <div class="game-actions">
+      <button id="pauseBtn" class="secondary" data-i18n="pause">Pause</button>
+      <button id="rewardBtn" class="ad-button">▶ <span data-i18n="moreMoves">+5 moves for ad</span></button>
+    </div>
+  </section>
+
+  <section id="pauseScreen" class="screen modal hidden">
+    <div class="dialog">
+      <h2 data-i18n="paused">Paused</h2>
+      <button class="primary" id="resumeBtn" data-i18n="resume">Resume</button>
+      <button class="secondary" id="pauseLevelsBtn" data-i18n="selectLevel">Select level</button>
+      <button class="secondary" id="homeBtn" data-i18n="menu">Main menu</button>
+    </div>
+  </section>
+
+  <section id="secondChanceScreen" class="screen modal hidden">
+    <div class="dialog second-chance">
+      <div class="result-icon" id="secondChanceEmoji">⏰</div>
+      <h2 id="secondChanceTitle" data-i18n="secondChanceTitle">Almost there!</h2>
+      <p id="secondChanceText"></p>
+      <div id="secondChanceGoal" class="chance-goal hidden">
+        <img id="secondChanceIcon" class="goal-icon hidden" alt="">
+        <span id="secondChanceProgress"></span>
+      </div>
+      <button class="ad-button chance-ad-btn" id="secondChanceAdBtn">▶ <span id="secondChanceAdLabel">+5 moves for ad</span></button>
+      <button class="secondary" id="secondChanceSkipBtn" data-i18n="secondChanceSkip">No, finish</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen modal hidden">
+    <div class="dialog">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 id="resultTitle">Pawsome!</h2>
+      <div id="resultStars" class="result-stars">☆☆☆</div>
+      <p id="resultDescription"></p>
+      <p id="resultBonus" class="result-bonus hidden"></p>
+      <button class="primary" id="nextBtn">Continue</button>
+      <button class="secondary" id="resultLevelsBtn" data-i18n="selectLevel">Select level</button>
+      <button class="secondary" id="resultHomeBtn" data-i18n="menu">Main menu</button>
+    </div>
+  </section>
+
+  <section id="levelsScreen" class="screen modal hidden">
+    <div class="dialog levels-dialog">
+      <h2 data-i18n="levelsTitle">Levels</h2>
+      <div class="levels-meta">
+        <span id="levelsSummary"></span>
+        <span id="levelsStarsSummary"></span>
+      </div>
+      <div id="levelsGrid" class="levels-grid"></div>
+      <button class="secondary levels-close" id="closeLevels" data-i18n="close">Close</button>
+    </div>
+  </section>
+
+  <section id="helpScreen" class="screen modal hidden">
+    <div class="dialog help-dialog">
+      <h2 data-i18n="helpTitle">Combo Guide</h2>
+      <div class="help-list">
+        <div class="help-card">
+          <img id="helpStripeImg" class="help-icon" alt="">
+          <div class="help-info">
+            <strong data-i18n="helpStripeTitle">4 in a row → Stripe</strong>
+            <small data-i18n="helpStripeDesc">Clears an entire row or column.</small>
+          </div>
+        </div>
+        <div class="help-card">
+          <img id="helpBombImg" class="help-icon" alt="">
+          <div class="help-info">
+            <strong data-i18n="helpBombTitle">L / T shape (5) → Bomb</strong>
+            <small data-i18n="helpBombDesc">Blasts a 3×3 area around it.</small>
+          </div>
+        </div>
+        <div class="help-card">
+          <img id="helpRainbowImg" class="help-icon" alt="">
+          <div class="help-info">
+            <strong data-i18n="helpRainbowTitle">5 in a line → Rainbow Paw</strong>
+            <small data-i18n="helpRainbowDesc">Clears all pups of the swapped breed.</small>
+          </div>
+        </div>
+      </div>
+      <p class="help-tip" data-i18n="helpSuperTip">Swap two special tiles together for a Super Combo!</p>
+      <button class="primary" id="closeHelp" data-i18n="gotIt">Got it!</button>
+    </div>
+  </section>
+
+  <section id="dailyRewardScreen" class="screen modal hidden">
+    <div class="dialog daily-dialog">
+      <h2 data-i18n="dailyRewardTitle">Daily Gift</h2>
+      <p id="dailyRewardSubtitle"></p>
+      <div id="dailyRewardGrid" class="daily-grid"></div>
+      <button class="primary" id="claimDailyRewardBtn" data-i18n="claim">Claim</button>
+      <button class="secondary" id="closeDailyReward" data-i18n="close">Close</button>
+    </div>
+  </section>
+
+  <section id="starChestScreen" class="screen modal hidden">
+    <div class="dialog chest-dialog">
+      <div class="result-icon">🧰</div>
+      <h2 data-i18n="starChestTitle">Star Chest</h2>
+      <p id="starChestDesc"></p>
+      <div class="chest-progress-wrap">
+        <div class="progress chest-progress"><i id="starChestFill"></i></div>
+        <strong id="starChestCounter">0 / 10 ★</strong>
+      </div>
+      <p id="starChestRewardPreview" class="chest-preview"></p>
+      <button class="primary" id="claimStarChestBtn" data-i18n="openChest">Open chest</button>
+      <button class="secondary" id="closeStarChest" data-i18n="close">Close</button>
+    </div>
+  </section>
+
+  <section id="themesScreen" class="screen modal hidden">
+    <div class="dialog themes-dialog">
+      <h2 data-i18n="themesTitle">Park &amp; Style</h2>
+      <p id="themesStarsHint" class="themes-hint"></p>
+      <div class="themes-scroll">
+        <h3 class="section-label" data-i18n="parkThemeLabel">Park Theme</h3>
+        <div id="themeGrid" class="style-grid"></div>
+        <h3 class="section-label" data-i18n="accessoryLabel">Puppy Accessory</h3>
+        <div id="accessoryGrid" class="style-grid"></div>
+      </div>
+      <button class="secondary levels-close" id="closeThemes" data-i18n="close">Close</button>
+    </div>
+  </section>
+
+  <section id="leaderScreen" class="screen modal hidden">
+    <div class="dialog leaderboard">
+      <h2 data-i18n="leaderboard">Top Players</h2>
+      <div class="tabs">
+        <button class="tab active" data-board="levelsTop" data-i18n="levelsTab">Levels</button>
+        <button class="tab" data-board="timeAttackTop" data-i18n="blitzTab">Time Attack</button>
+      </div>
+      <div id="leaderContent" class="leader-content">Loading…</div>
+      <button class="secondary" id="closeLeader" data-i18n="close">Close</button>
+    </div>
+  </section>
+  <div id="toast" role="status"></div>
+</main>
+<script src="./vk-bridge.min.js"></script>
+<script src="./platform.js"></script>
+<script src="./audio.js"></script>
+<script src="./sprites.js"></script>
+<script src="./levels.js"></script>
+<script src="./game.js"></script>
+</body>
+</html>
